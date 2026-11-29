@@ -88,6 +88,12 @@ def main():
     args = parser.parse_args()
     if not re.fullmatch(r"dev|v[0-9]+\.[0-9]+\.[0-9]+", args.version):
         parser.error("version must be dev or vMAJOR.MINOR.PATCH")
+    if args.version != "dev":
+        citation_versions = [line.split(":", 1)[1].strip().strip("\"'")
+                             for line in (ROOT / "CITATION.cff").read_text(encoding="utf-8").splitlines()
+                             if line.startswith("version:")]
+        if citation_versions != [args.version[1:]]:
+            parser.error("the top-level version in CITATION.cff must match the release tag")
     output = args.output.resolve()
     if output.exists():
         parser.error("the output directory must be new")
