@@ -1,6 +1,6 @@
 # Counts Matrix Receipt
 
-[![CI](https://github.com/vxxqv/counts-matrix-receipt/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/vxxqv/counts-matrix-receipt/actions/workflows/ci.yml) [![Zenodo DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24661762.svg)](https://doi.org/10.5281/zenodo.24661762)
+[![CI](https://github.com/vxxqv/counts-matrix-receipt/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/vxxqv/counts-matrix-receipt/actions/workflows/ci.yml) [![Zenodo archive for 0.2.0](https://zenodo.org/badge/DOI/10.5281/zenodo.24662202.svg)](https://doi.org/10.5281/zenodo.24662202)
 
 Verify that a sparse count matrix survived an export between tools. Compare two Matrix Market bundles by literal feature and observation IDs. An equivalent export may transpose the matrix, reorder either axis, and store the same counts in a different sparse representation. A changed count fails the check even when every row and column total still matches.
 
