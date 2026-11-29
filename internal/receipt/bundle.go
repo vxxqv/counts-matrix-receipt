@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"hash"
 	"io"
 	"math/big"
 	"path/filepath"
@@ -62,49 +63,70 @@ func compareCells(a, b cell) int {
 }
 
 func readBundle(path string) (bundle, error) {
-	manifest, err := readManifest(path)
+	b, matrixPath, err := readBundleAxes(path)
 	if err != nil {
 		return bundle{}, err
 	}
-	features, featureSource, err := readAxis(manifest["features"], true)
+	m, source, err := readMatrix(matrixPath, b.summary.Rows, b.summary.Columns)
 	if err != nil {
-		return bundle{}, fmt.Errorf("features %q: %w", manifest["features"], err)
+		return bundle{}, fmt.Errorf("matrix %q: %w", matrixPath, err)
 	}
-	observations, observationSource, err := readAxis(manifest["observations"], false)
-	if err != nil {
-		return bundle{}, fmt.Errorf("observations %q: %w", manifest["observations"], err)
-	}
-	rows, columns := len(features), len(observations)
-	transposed := manifest["orientation"] == observationByFeature
-	if transposed {
-		rows, columns = columns, rows
-	}
-	m, matrixSource, err := readMatrix(manifest["matrix"], rows, columns)
-	if err != nil {
-		return bundle{}, fmt.Errorf("matrix %q: %w", manifest["matrix"], err)
-	}
-
-	entries := make([]entry, 0, len(m.counts))
+	b.entries = make([]entry, 0, len(m.counts))
 	for point, count := range m.counts {
 		if count.Sign() == 0 {
 			continue
 		}
-		feature, observation := point.row, point.column
-		if transposed {
-			feature, observation = observation, feature
-		}
-		entries = append(entries, entry{cell: cell{features[feature], observations[observation]}, count: count})
+		b.entries = append(b.entries, entry{cell: b.label(point), count: count})
 	}
-	slices.SortFunc(entries, func(a, b entry) int { return compareCells(a.cell, b.cell) })
+	slices.SortFunc(b.entries, func(a, b entry) int { return compareCells(a.cell, b.cell) })
+	b.finishSummary(m, source, len(b.entries))
+	b.summary.SemanticSHA256 = semanticDigest(b.features, b.observations, b.entries)
+	return b, nil
+}
+
+func readBundleAxes(path string) (bundle, string, error) {
+	manifest, err := readManifest(path)
+	if err != nil {
+		return bundle{}, "", err
+	}
+	features, featureSource, err := readAxis(manifest["features"], true)
+	if err != nil {
+		return bundle{}, "", fmt.Errorf("features %q: %w", manifest["features"], err)
+	}
+	observations, observationSource, err := readAxis(manifest["observations"], false)
+	if err != nil {
+		return bundle{}, "", fmt.Errorf("observations %q: %w", manifest["observations"], err)
+	}
+	rows, columns := len(features), len(observations)
+	if manifest["orientation"] == observationByFeature {
+		rows, columns = columns, rows
+	}
 	return bundle{
-		features: features, observations: observations, entries: entries,
+		features: features, observations: observations,
 		summary: Summary{
-			Orientation: manifest["orientation"], Rows: m.rows, Columns: m.columns, Field: m.field,
-			TripletCount: m.triplets, DuplicateTriplets: m.duplicates, ExplicitZeros: m.zeros,
-			NonzeroCount: len(entries), SemanticSHA256: semanticDigest(features, observations, entries),
-			Sources: Sources{Matrix: matrixSource, Features: featureSource, Observations: observationSource},
+			Orientation: manifest["orientation"], Rows: rows, Columns: columns,
+			Sources: Sources{Features: featureSource, Observations: observationSource},
 		},
-	}, nil
+	}, manifest["matrix"], nil
+}
+
+func (b bundle) featureObservation(point coordinate) (int, int) {
+	if b.summary.Orientation == observationByFeature {
+		return point.column, point.row
+	}
+	return point.row, point.column
+}
+
+func (b bundle) label(point coordinate) cell {
+	feature, observation := b.featureObservation(point)
+	return cell{b.features[feature], b.observations[observation]}
+}
+
+func (b *bundle) finishSummary(m matrix, source Source, nonzero int) {
+	b.summary.Field = m.field
+	b.summary.TripletCount, b.summary.DuplicateTriplets, b.summary.ExplicitZeros = m.triplets, m.duplicates, m.zeros
+	b.summary.NonzeroCount = nonzero
+	b.summary.Sources.Matrix = source
 }
 
 func readManifest(path string) (map[string]string, error) {
@@ -169,30 +191,41 @@ func readManifest(path string) (map[string]string, error) {
 }
 
 func semanticDigest(features, observations []string, entries []entry) string {
-	hash := sha256.New()
-	writeLength := func(length int) {
-		var value [8]byte
-		binary.BigEndian.PutUint64(value[:], uint64(length))
-		hash.Write(value[:])
+	digest := startSemanticDigest(features, observations, len(entries))
+	for _, value := range entries {
+		hashEntry(digest, value)
 	}
-	writeString := func(value string) {
-		writeLength(len(value))
-		io.WriteString(hash, value)
-	}
-	writeString("counts-matrix-receipt-semantic-v1")
+	return hex.EncodeToString(digest.Sum(nil))
+}
+
+func startSemanticDigest(features, observations []string, entries int) hash.Hash {
+	digest := sha256.New()
+	hashString(digest, "counts-matrix-receipt-semantic-v1")
 	for _, ids := range [][]string{features, observations} {
 		sorted := slices.Clone(ids)
 		slices.Sort(sorted)
-		writeLength(len(sorted))
+		hashLength(digest, len(sorted))
 		for _, id := range sorted {
-			writeString(id)
+			hashString(digest, id)
 		}
 	}
-	writeLength(len(entries))
-	for _, value := range entries {
-		writeString(value.feature)
-		writeString(value.observation)
-		writeString(value.count.String())
-	}
-	return hex.EncodeToString(hash.Sum(nil))
+	hashLength(digest, entries)
+	return digest
+}
+
+func hashEntry(digest hash.Hash, value entry) {
+	hashString(digest, value.feature)
+	hashString(digest, value.observation)
+	hashString(digest, value.count.String())
+}
+
+func hashLength(digest hash.Hash, length int) {
+	var value [8]byte
+	binary.BigEndian.PutUint64(value[:], uint64(length))
+	digest.Write(value[:])
+}
+
+func hashString(digest hash.Hash, value string) {
+	hashLength(digest, len(value))
+	io.WriteString(digest, value)
 }
