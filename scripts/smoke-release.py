@@ -55,9 +55,17 @@ def smoke(archives, version):
             saved = ROOT / "examples" / "receipts" / f"{case}.json"
             if result.stderr or json.loads(result.stdout) != json.loads(saved.read_bytes()):
                 raise ValueError(f"{case} did not reproduce the saved receipt")
+            verify = [executable, "verify", "--baseline", handoff / "baseline.json", "--candidate",
+                      handoff / f"{case}.json", "--scratch-dir", scratch, "--report"]
+            opposite = "drift" if case == "equivalent" else "equivalent"
+            different = saved.with_name(f"{opposite}.json")
+            for stored_report, status in ((saved, 0), (different, 1)):
+                replay = subprocess.run([*verify, stored_report], capture_output=True, timeout=40)
+                if replay.returncode != status or replay.stderr:
+                    raise ValueError(f"{case} verification against {stored_report.name} did not return {status}")
         if sorted(path.name for path in scratch.iterdir()) != [executable.name]:
             raise ValueError("The comparator left temporary files behind")
-    print(f"{bundle.name} passed both native receipt checks")
+    print(f"{bundle.name} passed native comparison and verification checks")
 
 
 if __name__ == "__main__":
