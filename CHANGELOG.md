@@ -1,0 +1,10 @@
+# Changelog
+
+## 0.2.0
+
+- Add `--scratch-dir` to compare up to 10 million triplets per bundle with disk-backed sorting. The default comparison and receipt schema keep their existing behavior.
+- Add tests for exact cross-run sums, order and transpose parity, scratch cleanup, and the disk-mode limit. Provide an independent synthetic capacity check with known source and semantic digests.
+
+## 0.1.0
+
+- Compare exact keyed Matrix Market counts, verify both axes, and report evidence for changes that leave all row and column totals equal.

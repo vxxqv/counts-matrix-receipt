@@ -27,16 +27,32 @@ type matrix struct {
 }
 
 func readMatrix(path string, rows, columns int) (matrix, Source, error) {
+	counts := make(map[coordinate]*big.Int)
+	duplicates := 0
+	m, source, err := scanMatrix(path, rows, columns, maxTriplets, maxMatrixBytes, func(point coordinate, count *big.Int) error {
+		if previous, exists := counts[point]; exists {
+			previous.Add(previous, count)
+			duplicates++
+		} else {
+			counts[point] = count
+		}
+		return nil
+	})
+	m.counts, m.duplicates = counts, duplicates
+	return m, source, err
+}
+
+func scanMatrix(path string, rows, columns, tripletLimit int, byteLimit int64, consume func(coordinate, *big.Int) error) (matrix, Source, error) {
 	var m matrix
-	source, err := readSource(path, maxMatrixBytes, func(r io.Reader) error {
-		var err error
-		m, err = parseMatrix(r, rows, columns)
-		return err
+	source, err := readSource(path, byteLimit, func(r io.Reader) error {
+		var parseErr error
+		m, parseErr = parseMatrix(r, rows, columns, tripletLimit, consume)
+		return parseErr
 	})
 	return m, source, err
 }
 
-func parseMatrix(r io.Reader, expectedRows, expectedColumns int) (matrix, error) {
+func parseMatrix(r io.Reader, expectedRows, expectedColumns, tripletLimit int, consume func(coordinate, *big.Int) error) (matrix, error) {
 	s := scannerFor(r)
 	if !s.Scan() {
 		if err := s.Err(); err != nil {
@@ -51,10 +67,9 @@ func parseMatrix(r io.Reader, expectedRows, expectedColumns int) (matrix, error)
 	}
 	m := matrix{field: header[3]}
 	line := 1
-	if err := readDimensions(s, &line, &m, expectedRows, expectedColumns); err != nil {
+	if err := readDimensions(s, &line, &m, expectedRows, expectedColumns, tripletLimit); err != nil {
 		return matrix{}, err
 	}
-	m.counts = make(map[coordinate]*big.Int, min(m.triplets, 16_384))
 	actual := 0
 	for s.Scan() {
 		line++
@@ -65,7 +80,14 @@ func parseMatrix(r io.Reader, expectedRows, expectedColumns int) (matrix, error)
 		if actual > m.triplets {
 			return matrix{}, fmt.Errorf("line %d: more than %d declared triplets", line, m.triplets)
 		}
-		if err := m.addTriplet(strings.Fields(s.Text())); err != nil {
+		point, count, err := m.parseTriplet(strings.Fields(s.Text()))
+		if err != nil {
+			return matrix{}, fmt.Errorf("line %d: %w", line, err)
+		}
+		if count.Sign() == 0 {
+			m.zeros++
+		}
+		if err := consume(point, count); err != nil {
 			return matrix{}, fmt.Errorf("line %d: %w", line, err)
 		}
 	}
@@ -78,7 +100,7 @@ func parseMatrix(r io.Reader, expectedRows, expectedColumns int) (matrix, error)
 	return m, nil
 }
 
-func readDimensions(s *bufio.Scanner, line *int, m *matrix, expectedRows, expectedColumns int) error {
+func readDimensions(s *bufio.Scanner, line *int, m *matrix, expectedRows, expectedColumns, tripletLimit int) error {
 	for s.Scan() {
 		(*line)++
 		if ignoredLine(s.Text()) {
@@ -95,7 +117,7 @@ func readDimensions(s *bufio.Scanner, line *int, m *matrix, expectedRows, expect
 		if m.columns, err = natural(fields[1], maxAxisIDs); err != nil {
 			return fmt.Errorf("line %d: invalid column count: %w", *line, err)
 		}
-		if m.triplets, err = natural(fields[2], maxTriplets); err != nil {
+		if m.triplets, err = natural(fields[2], tripletLimit); err != nil {
 			return fmt.Errorf("line %d: invalid triplet count: %w", *line, err)
 		}
 		if m.rows != expectedRows || m.columns != expectedColumns {
@@ -122,30 +144,20 @@ func natural(token string, bound int) (int, error) {
 	return int(value), nil
 }
 
-func (m *matrix) addTriplet(fields []string) error {
+func (m *matrix) parseTriplet(fields []string) (coordinate, *big.Int, error) {
 	if len(fields) != 3 {
-		return errors.New("expected row, column and count")
+		return coordinate{}, nil, errors.New("expected row, column and count")
 	}
 	row, rowErr := natural(fields[0], m.rows)
 	column, columnErr := natural(fields[1], m.columns)
 	if rowErr != nil || columnErr != nil || row == 0 || column == 0 {
-		return fmt.Errorf("coordinate outside the 1-based %d × %d matrix", m.rows, m.columns)
+		return coordinate{}, nil, fmt.Errorf("coordinate outside the 1-based %d × %d matrix", m.rows, m.columns)
 	}
 	count, err := parseCount(fields[2], m.field)
 	if err != nil {
-		return err
+		return coordinate{}, nil, err
 	}
-	if count.Sign() == 0 {
-		m.zeros++
-	}
-	key := coordinate{row: row - 1, column: column - 1}
-	if previous, exists := m.counts[key]; exists {
-		previous.Add(previous, count)
-		m.duplicates++
-	} else {
-		m.counts[key] = count
-	}
-	return nil
+	return coordinate{row: row - 1, column: column - 1}, count, nil
 }
 
 func parseCount(token, field string) (*big.Int, error) {

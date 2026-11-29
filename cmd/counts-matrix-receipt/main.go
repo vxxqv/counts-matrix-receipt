@@ -14,11 +14,12 @@ import (
 var version = "dev"
 
 const usage = `Usage:
-  counts-matrix-receipt compare --baseline bundle.json --candidate bundle.json [--format text|json]
+  counts-matrix-receipt compare --baseline bundle.json --candidate bundle.json [--format text|json] [--scratch-dir DIR]
   counts-matrix-receipt --help
   counts-matrix-receipt --version
 
 Compare two local Matrix Market count bundles by their literal feature and observation IDs.
+Use --scratch-dir to compare larger inputs using temporary files in an existing local directory.
 Exit 0 means equal, 1 means differences, and 2 means invalid input or an operational error.
 `
 
@@ -46,6 +47,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 	baseline := options.String("baseline", "", "path to baseline manifest")
 	candidate := options.String("candidate", "", "path to candidate manifest")
 	format := options.String("format", "text", "report format (text or json)")
+	scratchDir := options.String("scratch-dir", "", "existing directory for temporary sorted runs")
 	if err := options.Parse(args[1:]); err != nil {
 		if errors.Is(err, flag.ErrHelp) {
 			return 0
@@ -60,7 +62,13 @@ func run(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintln(stderr, "error: --format must be text or json")
 		return 2
 	}
-	report, err := receipt.Compare(*baseline, *candidate)
+	var report receipt.Report
+	var err error
+	if *scratchDir == "" {
+		report, err = receipt.Compare(*baseline, *candidate)
+	} else {
+		report, err = receipt.CompareDisk(*baseline, *candidate, *scratchDir)
+	}
 	if err != nil {
 		fmt.Fprintln(stderr, "error:", err)
 		return 2

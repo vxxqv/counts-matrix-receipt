@@ -2,6 +2,7 @@ package receipt
 
 import (
 	"fmt"
+	"io"
 	"math/big"
 	"slices"
 )
@@ -49,10 +50,23 @@ func Compare(baselineManifest, candidateManifest string) (Report, error) {
 	if err != nil {
 		return Report{}, fmt.Errorf("candidate: %w", err)
 	}
-	return compareBundles(baseline, candidate), nil
+	return compareSorted(baseline, candidate, readEntries(baseline.entries), readEntries(candidate.entries))
 }
 
-func compareBundles(baseline, candidate bundle) Report {
+type nextEntry func() (entry, error)
+
+func readEntries(entries []entry) nextEntry {
+	return func() (entry, error) {
+		if len(entries) == 0 {
+			return entry{}, io.EOF
+		}
+		value := entries[0]
+		entries = entries[1:]
+		return value, nil
+	}
+}
+
+func compareSorted(baseline, candidate bundle, left, right nextEntry) (Report, error) {
 	report := Report{
 		SchemaVersion: 1, State: "equal", Baseline: baseline.summary, Candidate: candidate.summary,
 		Axes: Axes{
@@ -61,39 +75,47 @@ func compareBundles(baseline, candidate bundle) Report {
 		},
 		Changes: make([]Change, 0),
 	}
-	for i, j := 0, 0; i < len(baseline.entries) || j < len(candidate.entries); {
+	before, leftErr := left()
+	after, rightErr := right()
+	for {
+		if leftErr != nil && leftErr != io.EOF {
+			return Report{}, fmt.Errorf("baseline cells: %w", leftErr)
+		}
+		if rightErr != nil && rightErr != io.EOF {
+			return Report{}, fmt.Errorf("candidate cells: %w", rightErr)
+		}
+		if leftErr == io.EOF && rightErr == io.EOF {
+			break
+		}
 		var cmp int
 		switch {
-		case i == len(baseline.entries):
+		case leftErr == io.EOF:
 			cmp = 1
-		case j == len(candidate.entries):
+		case rightErr == io.EOF:
 			cmp = -1
 		default:
-			cmp = compareCells(baseline.entries[i].cell, candidate.entries[j].cell)
+			cmp = compareCells(before.cell, after.cell)
 		}
 		switch {
 		case cmp < 0:
-			value := baseline.entries[i]
-			report.record(value.cell, value.count, nil)
-			i++
+			report.record(before.cell, before.count, nil)
+			before, leftErr = left()
 		case cmp > 0:
-			value := candidate.entries[j]
-			report.record(value.cell, nil, value.count)
-			j++
+			report.record(after.cell, nil, after.count)
+			after, rightErr = right()
 		default:
-			before, after := baseline.entries[i], candidate.entries[j]
 			if before.count.Cmp(after.count) != 0 {
 				report.record(before.cell, before.count, after.count)
 			}
-			i++
-			j++
+			before, leftErr = left()
+			after, rightErr = right()
 		}
 	}
 	report.ChangesTruncated = report.ChangedCount > len(report.Changes)
 	if report.ChangedCount != 0 || report.Axes.Features.hasDrift() || report.Axes.Observations.hasDrift() {
 		report.State = "different"
 	}
-	return report
+	return report, nil
 }
 
 func (report *Report) record(key cell, baseline, candidate *big.Int) {

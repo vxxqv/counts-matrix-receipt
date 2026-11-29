@@ -50,3 +50,25 @@ func TestRun(t *testing.T) {
 		})
 	}
 }
+
+func TestRunDisk(t *testing.T) {
+	handoff := filepath.Join("..", "..", "examples", "handoff")
+	args := []string{"compare", "--baseline", filepath.Join(handoff, "baseline.json"),
+		"--candidate", filepath.Join(handoff, "drift.json"), "--format", "json"}
+	var expected, got, diagnostics bytes.Buffer
+	if code := run(args, &expected, &diagnostics); code != 1 {
+		t.Fatalf("memory comparison returned %d: %s", code, diagnostics.String())
+	}
+	scratch := t.TempDir()
+	if code := run(append(args, "--scratch-dir", scratch), &got, &diagnostics); code != 1 {
+		t.Fatalf("disk comparison returned %d: %s", code, diagnostics.String())
+	}
+	if !bytes.Equal(expected.Bytes(), got.Bytes()) {
+		t.Fatal("disk comparison changed the JSON receipt")
+	}
+	got.Reset()
+	if code := run(append(args, "--scratch-dir", filepath.Join(scratch, "absent")), &got, &diagnostics); code != 2 ||
+		got.Len() != 0 || !strings.Contains(diagnostics.String(), "scratch workspace") {
+		t.Fatalf("invalid scratch directory returned %d, stdout %q, stderr %q", code, got.String(), diagnostics.String())
+	}
+}
