@@ -47,6 +47,11 @@ jobs:
             cmp "$name.json" "examples/receipts/$name.json"
             cmp "$name.json" "site/examples/$name.json"
           done
+          status=0
+          "$tool" compare --baseline examples/handoff/baseline.json \
+            --candidate examples/handoff/drift.json --counts-only > drift-summary.json || status=$?
+          test "$status" = 1
+          cmp drift-summary.json site/examples/drift-summary.json
           node --check site/viewer.js
       - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
         with:
