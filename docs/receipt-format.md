@@ -1,0 +1,42 @@
+# Receipt format
+
+Use `--format json` to write one UTF-8 JSON object to stdout. The receipt contains evidence about inputs read to completion. Successful and different results share schema version `1`.
+
+| Field | Meaning |
+| --- | --- |
+| `schemaVersion` | Integer `1` |
+| `state` | `equal` if every ID and exact count agrees, or `different` if any axis membership or count differs |
+| `baseline`, `candidate` | Physical `rows` and `columns`, declared `orientation` and `field`, `tripletCount`, `duplicateTriplets`, `explicitZeros`, `nonzeroCount`, `semanticSha256`, and the SHA-256 of each original byte stream in `sources.matrix`, `sources.features`, and `sources.observations` |
+| `axes.features`, `axes.observations` | `addedCount`, `removedCount`, two bounded samples of IDs, and `orderChanged` for the relative order of IDs common to both inputs |
+| `changedCount` | Number of distinct ID pairs with different counts after duplicate coalescing |
+| `changes` | First 20 count differences in UTF-8 order, with `featureId`, `observationId`, and decimal strings `baseline` and `candidate` |
+| `changesTruncated` | Whether `changedCount` exceeds the number of listed changes |
+
+The report treats missing nonzero records as `0` for purposes of sparse cell comparison. Axis differences report whether an ID itself is missing, including when the entire axis member is zero. `duplicateTriplets` counts each occurrence after a coordinate's first appearance. `explicitZeros` counts input records whose values are exactly zero. `nonzeroCount` counts distinct nonzero coordinates after coalescing. Axis samples each contain up to 20 IDs in UTF-8 order. JSON uses strings for exact counts so readers can preserve values outside JavaScript's safe-integer range.
+
+## Semantic SHA-256
+
+The semantic digest uses SHA-256 over the canonical sequence below. Every list cardinality and every string byte length uses an unsigned 64-bit big-endian prefix. Write each string as its byte-length prefix followed by its UTF-8 bytes.
+
+1. Write the string `counts-matrix-receipt-semantic-v1`.
+2. Write the feature count and the complete list of feature IDs sorted by UTF-8 bytes.
+3. Write the observation count and the complete list of observation IDs sorted by UTF-8 bytes.
+4. Write the nonzero cell count. Then write one `(feature ID, observation ID, canonical decimal count)` string triple per nonzero cell, sorted first by feature ID and then observation ID.
+
+Source hashes digest the matrix and each sidecar exactly as read on disk, including compression. Semantic comparison aligns the parsed labels and exact count values independently of the computed hash. The hash intentionally excludes source path, physical axis order, coordinate order, gzip metadata, additional feature columns, and the manifest's formatting.
+
+## Input and resource limits
+
+| Input | Limit |
+| --- | --- |
+| Manifest | 64 KiB UTF-8 JSON with precisely four unique properties |
+| Matrix file | 256 MiB on disk and after gzip decoding |
+| Each axis TSV | 64 MiB on disk and after gzip decoding |
+| Matrix coordinates | 1,000,000 declared and actual raw triplets per bundle |
+| Each axis | 250,000 IDs, up to 256 UTF-8 bytes per ID |
+| Line scanning | 16 KiB scanner buffer, including newline/terminator handling |
+| Count tokens | 96 ASCII bytes, with real-field exponent within ±128 |
+
+The program requires full stable axis labels. A blank sidecar can describe a dimension of zero. An optional first-line UTF-8 BOM is consumed, and the line ending is removed. Additional feature columns are ignored. Label strings are compared as written without numeric conversion, case folding, or Unicode normalization. Count tokens for `integer` use optional `+` or `-` followed by digits and must have a nonnegative numerical value. A `real` field may also use decimal/exponent notation and must represent exact nonnegative integers. Dense, symmetric, complex, and pattern matrices return exit `2`.
+
+The implementation sorts stored nonzero entries, so it does not allocate a dense matrix proportional to the product of the dimensions. It still needs memory for both sets of sparse cells and labels. Large matrices need a separately validated disk-backed comparison.

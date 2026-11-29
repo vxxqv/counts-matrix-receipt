@@ -1,0 +1,6 @@
+{
+  "matrix": "force-real.mtx",
+  "features": "baseline.features.tsv",
+  "observations": "baseline.observations.tsv",
+  "orientation": "feature-by-observation"
+}

@@ -1,0 +1,6 @@
+{
+  "matrix": "reordered-transpose.mtx",
+  "features": "candidate.features.tsv",
+  "observations": "swapped.observations.tsv",
+  "orientation": "observation-by-feature"
+}

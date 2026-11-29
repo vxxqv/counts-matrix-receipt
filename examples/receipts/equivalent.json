@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "state": "equal",
+  "baseline": {
+    "orientation": "feature-by-observation",
+    "rows": 3,
+    "columns": 5,
+    "field": "integer",
+    "tripletCount": 8,
+    "duplicateTriplets": 1,
+    "explicitZeros": 1,
+    "nonzeroCount": 6,
+    "semanticSha256": "7be5832a0b984bebaa59656d59e22396a806e73d196c1e6bf8c4869cf8cc23c8",
+    "sources": {
+      "matrix": {
+        "sha256": "a487f871b36ef50d5bcc04d1fddda23d32de819d4f16ae0b6995e0a6b80f08d1"
+      },
+      "features": {
+        "sha256": "9ce4d7d89dfbd33a38d95903366f620408e4ed378cdf19fee2765371df6e677e"
+      },
+      "observations": {
+        "sha256": "e6df5ff835c61a571261b1ae9f05b2f1ae1079740b3f0d0cb086143799065993"
+      }
+    }
+  },
+  "candidate": {
+    "orientation": "observation-by-feature",
+    "rows": 5,
+    "columns": 3,
+    "field": "integer",
+    "tripletCount": 6,
+    "duplicateTriplets": 0,
+    "explicitZeros": 0,
+    "nonzeroCount": 6,
+    "semanticSha256": "7be5832a0b984bebaa59656d59e22396a806e73d196c1e6bf8c4869cf8cc23c8",
+    "sources": {
+      "matrix": {
+        "sha256": "f67ead3e1cfad15dd19b7c1dcf0024d136cf29ea523291f7aa9a90d4f73feb92"
+      },
+      "features": {
+        "sha256": "b7503c41079f3ec7b57059f5bd3bb5b65fde5569be587287a8b712879be04c9b"
+      },
+      "observations": {
+        "sha256": "4eeec0f6a0beb231db759c7f88d378e5a410724b50d010e1e2a38ec656346a76"
+      }
+    }
+  },
+  "axes": {
+    "features": {
+      "addedCount": 0,
+      "removedCount": 0,
+      "addedSample": [],
+      "removedSample": [],
+      "orderChanged": true
+    },
+    "observations": {
+      "addedCount": 0,
+      "removedCount": 0,
+      "addedSample": [],
+      "removedSample": [],
+      "orderChanged": true
+    }
+  },
+  "changedCount": 0,
+  "changes": [],
+  "changesTruncated": false
+}

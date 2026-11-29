@@ -1,0 +1,6 @@
+{
+  "matrix": "equal-marginal-drift.mtx",
+  "features": "candidate.features.tsv",
+  "observations": "candidate.observations.tsv",
+  "orientation": "observation-by-feature"
+}
