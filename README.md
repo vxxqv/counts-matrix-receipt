@@ -4,7 +4,7 @@
 
 Verify that a sparse count matrix survived an export between tools. Compare two Matrix Market bundles by literal feature and observation IDs. An equivalent export may transpose the matrix, reorder either axis, and store the same counts in a different sparse representation. A changed count fails the check even when every row and column total still matches.
 
-[Browser examples and quick start](https://vxxqv.github.io/counts-matrix-receipt/) · [Release downloads](https://github.com/vxxqv/counts-matrix-receipt/releases)
+[Browser examples and quick start](https://vxxqv.github.io/counts-matrix-receipt/) · [Release downloads](https://github.com/vxxqv/counts-matrix-receipt/releases) · [v0.4.0 source archive](https://doi.org/10.5281/zenodo.24664507)
 
 ## Installation
 
