@@ -89,8 +89,8 @@
       </div>
       <div class="guide-body">
         <section aria-labelledby="install-title">
-          <h3 id="install-title">Build from source</h3>
-          <p>Use a binary from <a href="https://github.com/vxxqv/counts-matrix-receipt/releases">GitHub Releases</a>, or use Go 1.24 or newer in the <a href="https://github.com/vxxqv/counts-matrix-receipt">repository checkout</a>.</p>
+          <h3 id="install-title">Install or build</h3>
+          <p>Download a <a href="https://github.com/vxxqv/counts-matrix-receipt/releases/tag/v0.2.0">v0.2.0 binary</a> for Linux, macOS, or Windows. To build from source, use Go 1.24 or newer in the <a href="https://github.com/vxxqv/counts-matrix-receipt">repository checkout</a>. <a href="https://doi.org/10.5281/zenodo.24662202">Cite the source archive</a>.</p>
           <pre><code>go build -o counts-matrix-receipt ./cmd/counts-matrix-receipt</code></pre>
         </section>
         <section aria-labelledby="bodies-title">
@@ -111,7 +111,8 @@
         <section aria-labelledby="limits-title">
           <h3 id="limits-title">Supported files and limits</h3>
           <p>Use general coordinate Matrix Market with nonnegative integers. The CLI also accepts a <code>real</code> field when every stored count is exactly integral. Files may be plain or gzip-compressed.</p>
-          <p>Each matrix is limited to 1 million triplets and 256 MiB. Each sidecar is limited to 250,000 IDs and 64 MiB. Byte limits apply to stored and decoded inputs. This viewer opens receipts up to 16 MiB.</p>
+          <p>The default comparison accepts up to 1 million triplets and 256 MiB per matrix. Pass <code>--scratch-dir</code> with an existing local folder to compare up to 10 million triplets and 1 GiB per matrix. Each sidecar is limited to 250,000 IDs and 64 MiB. Byte limits apply to stored and decoded inputs. This viewer opens receipts up to 16 MiB.</p>
+          <p><a href="https://github.com/vxxqv/counts-matrix-receipt/blob/v0.2.0/docs/disk-backed.md">Disk-backed quick start and measured capacity</a></p>
         </section>
       </div>
     </section>
