@@ -1,6 +1,6 @@
 # Counts Matrix Receipt
 
-[![CI](https://github.com/vxxqv/counts-matrix-receipt/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/vxxqv/counts-matrix-receipt/actions/workflows/ci.yml) [![Zenodo archive for 0.3.0](https://zenodo.org/badge/DOI/10.5281/zenodo.24662799.svg)](https://doi.org/10.5281/zenodo.24662799)
+[![CI](https://github.com/vxxqv/counts-matrix-receipt/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/vxxqv/counts-matrix-receipt/actions/workflows/ci.yml) [![Versioned Zenodo archives](https://zenodo.org/badge/DOI/10.5281/zenodo.24661761.svg)](https://doi.org/10.5281/zenodo.24661761)
 
 Verify that a sparse count matrix survived an export between tools. Compare two Matrix Market bundles by literal feature and observation IDs. An equivalent export may transpose the matrix, reorder either axis, and store the same counts in a different sparse representation. A changed count fails the check even when every row and column total still matches.
 
@@ -39,6 +39,14 @@ Build from this checkout and check the saved drift receipt against its original 
 ```
 
 The command prints `Verified receipt.` and exits `0` because the saved four differences are reproduced. It exits `1` if a valid JSON file differs from the recomputed receipt, or `2` for invalid input or operational errors. Add `--scratch-dir` to verify larger bundles with the same disk-backed engine used by `compare`. [Matching rules and size limit](docs/receipt-format.md#verifying-a-saved-receipt)
+
+### Export an aggregate summary
+
+```bash
+./counts-matrix-receipt compare --baseline examples/handoff/baseline.json --candidate examples/handoff/drift.json --counts-only > handoff.summary.json
+```
+
+The summary retains the comparison state, axis totals and reorder flags, matrix dimensions, sparse layout totals, and the total number of changed counts. It omits literal IDs, exact changed values, filenames, and hashes. Review the aggregate figures before sharing. Keep a separate detailed JSON receipt and the input bundles for `verify`. [Summary fields and exit behavior](docs/receipt-format.md#sharing-summary)
 
 ## Input bundles
 

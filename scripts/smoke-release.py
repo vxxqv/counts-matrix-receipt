@@ -2,7 +2,6 @@
 
 import argparse
 import hashlib
-import json
 from pathlib import Path
 import platform
 import re
@@ -53,7 +52,7 @@ def smoke(archives, version):
             if result.returncode != expected_status:
                 raise ValueError(f"{case} returned {result.returncode} instead of {expected_status}")
             saved = ROOT / "examples" / "receipts" / f"{case}.json"
-            if result.stderr or json.loads(result.stdout) != json.loads(saved.read_bytes()):
+            if result.stderr or result.stdout != saved.read_bytes():
                 raise ValueError(f"{case} did not reproduce the saved receipt")
             verify = [executable, "verify", "--baseline", handoff / "baseline.json", "--candidate",
                       handoff / f"{case}.json", "--scratch-dir", scratch, "--report"]
@@ -63,6 +62,17 @@ def smoke(archives, version):
                 replay = subprocess.run([*verify, stored_report], capture_output=True, timeout=40)
                 if replay.returncode != status or replay.stderr:
                     raise ValueError(f"{case} verification against {stored_report.name} did not return {status}")
+            if case == "drift":
+                summary = subprocess.run([*args, "--counts-only"], capture_output=True, timeout=40)
+                expected = ROOT / "site" / "examples" / "drift-summary.json"
+                if summary.returncode != 1 or summary.stderr or summary.stdout != expected.read_bytes():
+                    raise ValueError("The staged binary did not reproduce the counts-only summary")
+                summary_file = scratch / "handoff.summary.json"
+                summary_file.write_bytes(summary.stdout)
+                rejected = subprocess.run([*verify, summary_file], capture_output=True, timeout=40)
+                if rejected.returncode != 2 or rejected.stdout or b"verify requires a detailed receipt" not in rejected.stderr:
+                    raise ValueError("The staged binary treated the sharing summary as replay evidence")
+                summary_file.unlink()
         if sorted(path.name for path in scratch.iterdir()) != [executable.name]:
             raise ValueError("The comparator left temporary files behind")
     print(f"{bundle.name} passed native comparison and verification checks")
