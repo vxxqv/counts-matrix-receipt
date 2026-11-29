@@ -95,3 +95,36 @@ class ViewerTests(unittest.TestCase):
         self.assert_sharing_view(page, 1280)
         self.assertEqual(requests, [])
         self.assertEqual(page.url, self.origin)
+
+    def test_release_archives_and_verification_work_without_javascript(self):
+        page = self.browser.new_page(viewport={"width": 320, "height": 800}, forced_colors="active",
+                                    java_script_enabled=False)
+        self.addCleanup(page.close)
+        self.assertTrue(page.goto(self.origin).ok)
+        page.get_by_role("link", name="CLI guide").press("Enter")
+        guide = page.get_by_role("region", name="Make a receipt")
+        expect(guide).to_be_focused()
+        expect(guide.get_by_role("heading", name="Make a receipt")).to_have_css("outline-style", "solid")
+
+        release = "https://github.com/vxxqv/counts-matrix-receipt/releases/download/v0.4.0/"
+        install = guide.get_by_role("region", name="Choose a release archive")
+        assets = (
+            ("Windows x64 ZIP", "windows-amd64.zip"), ("Windows ARM64 ZIP", "windows-arm64.zip"),
+            ("macOS Apple silicon", "darwin-arm64.tar.gz"), ("macOS Intel", "darwin-amd64.tar.gz"),
+            ("Linux x86-64", "linux-amd64.tar.gz"), ("Linux ARM64", "linux-arm64.tar.gz"),
+        )
+        for label, suffix in assets:
+            link = install.get_by_role("link", name=label, exact=False)
+            filename = "counts-matrix-receipt-v0.4.0-" + suffix
+            expect(link).to_contain_text(filename)
+            expect(link).to_have_attribute("href", release + filename)
+        expect(install.get_by_role("link", name="the 0.4.0 checksum manifest")).to_have_attribute(
+            "href", release + "SHA256SUMS.txt"
+        )
+
+        summary = install.get_by_text("Check the SHA-256 and run the tool", exact=True)
+        summary.press("Enter")
+        expect(install.get_by_text("Get-FileHash", exact=False)).to_be_visible()
+        expect(install.get_by_text("shasum -a 256", exact=False)).to_be_visible()
+        expect(install.get_by_text("sha256sum 'ARCHIVE'", exact=True)).to_be_visible()
+        self.assertEqual(page.evaluate("document.documentElement.scrollWidth"), 320)

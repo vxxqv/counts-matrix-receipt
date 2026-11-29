@@ -8,6 +8,8 @@ Verify that a sparse count matrix survived an export between tools. Compare two 
 
 ## Installation
 
+Choose the Windows, macOS, or Linux build for your processor and verify its archive against the checksum manifest from the same release. The released binary runs from the extracted folder. [Choose and verify a download](https://vxxqv.github.io/counts-matrix-receipt/#guide)
+
 With Go 1.24 or newer, build from this checkout. The program has no third-party runtime dependencies.
 
 ```sh
