@@ -3,3 +3,4 @@ examples/handoff/*.mtx -text whitespace=cr-at-eol
 examples/handoff/*.tsv -text whitespace=cr-at-eol
 examples/receipts/*.json text eol=lf
 site/examples/*.json text eol=lf
+integrations/nextflow/compare.sh text eol=lf
