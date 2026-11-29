@@ -1,0 +1,84 @@
+name: Nextflow example
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/nextflow.yml'
+      - '.gitattributes'
+      - 'examples/handoff/**'
+      - 'examples/receipts/**'
+      - 'integrations/nextflow/**'
+  pull_request:
+    paths:
+      - '.github/workflows/nextflow.yml'
+      - '.gitattributes'
+      - 'examples/handoff/**'
+      - 'examples/receipts/**'
+      - 'integrations/nextflow/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      NXF_SYNTAX_PARSER: v2
+      NXF_OFFLINE: 'true'
+      NXF_ANSI_LOG: 'false'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Verify and unpack the Linux releases
+        shell: bash
+        run: |
+          tools=$(mktemp -d "$RUNNER_TEMP/counts-nextflow.XXXXXXXX")
+          mkdir "$tools/bin" "$tools/java" "$tools/nextflow-home"
+
+          download_verified() {
+            local url=$1 digest=$2 output=$3
+            curl --fail --silent --show-error --location --retry 3 \
+              --proto '=https' --proto-redir '=https' --output "$output" "$url"
+            printf '%s  %s\n' "$digest" "$output" | sha256sum --check --strict
+          }
+
+          download_verified \
+            'https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.13.1%2B2/OpenJDK21U-jre_x64_linux_hotspot_21.0.13.1_2.tar.gz' \
+            '18f44fab9065217f3ba61d0eef8a7b5f3c3713aa7293001b0d4ac10ede3850f0' "$tools/java.tar.gz"
+          download_verified \
+            'https://github.com/nextflow-io/nextflow/releases/download/v26.10.7/nextflow-26.10.7-dist' \
+            'c54cd4b7be058e8954180b378a8efa6d61085bc433d7d9b06ec2cad2ad6580a6' "$tools/bin/nextflow"
+          download_verified \
+            'https://github.com/vxxqv/counts-matrix-receipt/releases/download/v0.2.0/counts-matrix-receipt-v0.2.0-linux-amd64.tar.gz' \
+            '7d40d9300eb84e3363af7551cfb8516ac2b0ae778b688ebc9d8aab685a84f817' "$tools/counts.tar.gz"
+
+          tar -xzf "$tools/java.tar.gz" --strip-components=1 -C "$tools/java"
+          tar -xzf "$tools/counts.tar.gz" -C "$tools/bin" counts-matrix-receipt
+          chmod +x "$tools/bin/nextflow" "$tools/bin/counts-matrix-receipt"
+          printf 'JAVA_HOME=%s\nNXF_HOME=%s\n' "$tools/java" "$tools/nextflow-home" >> "$GITHUB_ENV"
+          printf '%s\n' "$tools/java/bin" "$tools/bin" >> "$GITHUB_PATH"
+
+      - name: Lint and exercise staged publication
+        shell: bash
+        run: |
+          java -version
+          nextflow -version
+          cli=$(command -v counts-matrix-receipt)
+          test "$("$cli" --version)" = v0.2.0
+          nextflow lint integrations/nextflow/main.nf
+          python3 integrations/nextflow/smoke-test.py --cli "$cli"
+
+      - name: Record verified cases
+        shell: bash
+        run: |
+          {
+            printf '## Nextflow 26.10.7 example on Linux x86-64\n\n'
+            printf -- '- Temurin 21.0.13.1+2 and Counts Matrix Receipt v0.2.0 passed SHA-256 verification.\n'
+            printf -- '- Strict lint passed. Equal and changed bundles published the expected JSON bytes with statuses 0 and 1.\n'
+            printf -- '- A missing candidate matrix failed the task with status 2 and published no receipt.\n'
+          } >> "$GITHUB_STEP_SUMMARY"
