@@ -40,6 +40,14 @@ Build from this checkout and check the saved drift receipt against its original 
 
 The command prints `Verified receipt.` and exits `0` because the saved four differences are reproduced. It exits `1` if a valid JSON file differs from the recomputed receipt, or `2` for invalid input or operational errors. Add `--scratch-dir` to verify larger bundles with the same disk-backed engine used by `compare`. [Matching rules and size limit](docs/receipt-format.md#verifying-a-saved-receipt)
 
+### Export an aggregate summary
+
+```bash
+./counts-matrix-receipt compare --baseline examples/handoff/baseline.json --candidate examples/handoff/drift.json --counts-only > handoff.summary.json
+```
+
+The summary retains the comparison state, axis totals and reorder flags, matrix dimensions, sparse layout totals, and the total number of changed counts. It omits literal IDs, exact changed values, filenames, and hashes. Review the aggregate figures before sharing. Keep a separate detailed JSON receipt and the input bundles for `verify`. [Summary fields and exit behavior](docs/receipt-format.md#sharing-summary)
+
 ## Input bundles
 
 Each input manifest identifies the matrix and the two ordered, headerless sidecars. Relative paths resolve from that manifest's directory.
