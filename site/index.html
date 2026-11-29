@@ -85,15 +85,56 @@
       </div>
     </section>
 
-    <section class="guide" id="guide" aria-labelledby="guide-title">
+    <section class="guide" id="guide" tabindex="-1" aria-labelledby="guide-title">
       <div>
         <h2 id="guide-title">Make a receipt</h2>
         <p>Keep each .mtx file with the feature and observation IDs from the same export.</p>
       </div>
       <div class="guide-body">
         <section aria-labelledby="install-title">
-          <h3 id="install-title">Install or build</h3>
-          <p>Download a <a href="https://github.com/vxxqv/counts-matrix-receipt/releases/latest">binary from the latest release</a> for Linux, macOS, or Windows. To build from source, use Go 1.24 or newer in the <a href="https://github.com/vxxqv/counts-matrix-receipt">repository checkout</a>. <a href="https://doi.org/10.5281/zenodo.24661761">Find versioned source archives</a>.</p>
+          <h3 id="install-title">Choose a release archive</h3>
+          <p>These portable binaries are from version 0.4.0. Choose the operating system and processor where you will run the command.</p>
+          <dl class="release-options">
+            <div>
+              <dt>Windows</dt>
+              <dd>
+                <p>Check <strong>System type</strong> in Settings › System › About for x64 or ARM64.</p>
+                <a href="https://github.com/vxxqv/counts-matrix-receipt/releases/download/v0.4.0/counts-matrix-receipt-v0.4.0-windows-amd64.zip">Windows x64 ZIP <code>counts-matrix-receipt-v0.4.0-windows-amd64.zip</code></a>
+                <a href="https://github.com/vxxqv/counts-matrix-receipt/releases/download/v0.4.0/counts-matrix-receipt-v0.4.0-windows-arm64.zip">Windows ARM64 ZIP <code>counts-matrix-receipt-v0.4.0-windows-arm64.zip</code></a>
+              </dd>
+            </div>
+            <div>
+              <dt>macOS</dt>
+              <dd>
+                <p>Use About This Mac to check for an Apple chip or an Intel processor.</p>
+                <a href="https://github.com/vxxqv/counts-matrix-receipt/releases/download/v0.4.0/counts-matrix-receipt-v0.4.0-darwin-arm64.tar.gz">macOS Apple silicon <code>counts-matrix-receipt-v0.4.0-darwin-arm64.tar.gz</code></a>
+                <a href="https://github.com/vxxqv/counts-matrix-receipt/releases/download/v0.4.0/counts-matrix-receipt-v0.4.0-darwin-amd64.tar.gz">macOS Intel <code>counts-matrix-receipt-v0.4.0-darwin-amd64.tar.gz</code></a>
+              </dd>
+            </div>
+            <div>
+              <dt>Linux</dt>
+              <dd>
+                <p>Run <code>uname -m</code> to check whether the machine reports <code>x86_64</code> or <code>aarch64</code>.</p>
+                <a href="https://github.com/vxxqv/counts-matrix-receipt/releases/download/v0.4.0/counts-matrix-receipt-v0.4.0-linux-amd64.tar.gz">Linux x86-64 <code>counts-matrix-receipt-v0.4.0-linux-amd64.tar.gz</code></a>
+                <a href="https://github.com/vxxqv/counts-matrix-receipt/releases/download/v0.4.0/counts-matrix-receipt-v0.4.0-linux-arm64.tar.gz">Linux ARM64 <code>counts-matrix-receipt-v0.4.0-linux-arm64.tar.gz</code></a>
+              </dd>
+            </div>
+          </dl>
+          <p>Download <a href="https://github.com/vxxqv/counts-matrix-receipt/releases/download/v0.4.0/SHA256SUMS.txt">the 0.4.0 checksum manifest</a> with the archive. Verify your archive before extracting it. <a href="https://github.com/vxxqv/counts-matrix-receipt/releases/latest">Check for newer releases</a>.</p>
+          <details class="install-verify">
+            <summary>Check the SHA-256 and run the tool</summary>
+            <p>Replace <code>ARCHIVE</code> with the filename you downloaded. Compare the checksum against the line for that exact filename in <code>SHA256SUMS.txt</code>.</p>
+            <dl>
+              <dt>Windows PowerShell</dt><dd><pre><code>Get-FileHash -Algorithm SHA256 -LiteralPath 'ARCHIVE'</code></pre></dd>
+              <dt>macOS Terminal</dt><dd><pre><code>shasum -a 256 'ARCHIVE'</code></pre></dd>
+              <dt>Linux shell</dt><dd><pre><code>sha256sum 'ARCHIVE'</code></pre></dd>
+            </dl>
+            <p>Once the checksum matches, extract the archive and open a terminal in the extracted folder. Run <code>.\counts-matrix-receipt.exe --version</code> on Windows or <code>./counts-matrix-receipt --version</code> on macOS and Linux. The version 0.4.0 binary prints <code>v0.4.0</code>.</p>
+          </details>
+        </section>
+        <section aria-labelledby="build-title">
+          <h3 id="build-title">Build from source</h3>
+          <p>Use Go 1.24 or newer in the repository checkout. <a href="https://github.com/vxxqv/counts-matrix-receipt">Repository source</a> · <a href="https://doi.org/10.5281/zenodo.24661761">Versioned source archives</a></p>
           <pre><code>go build -o counts-matrix-receipt ./cmd/counts-matrix-receipt</code></pre>
         </section>
         <section aria-labelledby="bodies-title">

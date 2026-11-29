@@ -109,7 +109,20 @@ button.primary:hover { background: #f4bd71; }
 .guide { display: grid; grid-template-columns: minmax(0, .7fr) minmax(0, 1.43fr); gap: 1.05rem 2.6rem; padding-block: clamp(2.5rem, 6vw, 4.4rem); }
 .guide h3 { font-size: 1.04rem; }
 .guide p { margin-top: .3rem; color: var(--muted); }
+#guide:focus-visible { outline: none; }
+#guide:focus-visible h2 { outline: 3px solid var(--focus); outline-offset: 4px; }
 .guide-body > section + section { border-top: 1px solid var(--line); margin-top: .9rem; padding-top: .83rem; }
+.release-options { margin: .65rem 0; }
+.release-options > div { display: grid; grid-template-columns: minmax(4.7rem, .24fr) minmax(0, 1fr); gap: .25rem .75rem; padding: .65rem 0; border-top: 1px solid var(--line); }
+.release-options dt { font-weight: 700; }
+.release-options dd, .install-verify dd { margin: 0; min-width: 0; }
+.release-options p { margin: 0 0 .45rem; font-size: .86rem; }
+.release-options a { display: block; width: fit-content; max-width: 100%; min-height: 44px; padding: .32rem 0; font-size: .86rem; overflow-wrap: anywhere; }
+.release-options a + a { margin-top: .4rem; }
+.release-options a code { display: block; font-size: .78rem; }
+.install-verify { margin-top: .5rem; }
+.install-verify summary { cursor: pointer; width: fit-content; min-height: 44px; padding: .53rem 0; color: var(--accent); font-weight: 650; }
+.install-verify dl { margin-top: .55rem; font-size: .83rem; }
 pre { margin: .42rem 0; padding: .64rem .77rem; border: 1px solid var(--line); background: var(--surface); white-space: pre-wrap; overflow-wrap: anywhere; font-size: .83rem; }
 .footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .3rem 1rem; padding: .72rem 0 1.15rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .79rem; }
 
@@ -132,4 +145,5 @@ pre { margin: .42rem 0; padding: .64rem .77rem; border: 1px solid var(--line); b
   .evidence-table :is(th, td), .summary-table :is(th, td) { padding-inline: .25rem; font-size: .74rem; }
   .matrix-table th:first-child { width: 22%; }
   #hash-list, .guide { grid-template-columns: 1fr; }
+  .release-options > div { grid-template-columns: 1fr; }
 }
