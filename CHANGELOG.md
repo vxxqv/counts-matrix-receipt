@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0
+
+- Add a counts-only comparison summary for sharing decisions, structural totals, and sizes of differences.
+- Open the summary in the browser viewer without exposing identifiers, coordinates, or fingerprints.
+- Verify the same exact detailed receipts and cross-check the new summary from staged binaries.
+
 ## 0.3.0
 
 - Add `verify` to replay a saved JSON receipt against the original bundles. A matching receipt verifies successfully even when it records count differences.
