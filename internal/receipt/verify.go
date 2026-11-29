@@ -20,6 +20,12 @@ func Verify(savedPath, baselineManifest, candidateManifest, scratchDir string) (
 	if err != nil {
 		return false, fmt.Errorf("saved receipt: %w", err)
 	}
+	var header struct {
+		Format string `json:"format"`
+	}
+	if err := json.Unmarshal(saved, &header); err == nil && header.Format == sharingSummaryFormat {
+		return false, errors.New("saved receipt is a counts-only summary; verify requires a detailed receipt from compare --format json")
+	}
 	var report Report
 	if scratchDir == "" {
 		report, err = Compare(baselineManifest, candidateManifest)
