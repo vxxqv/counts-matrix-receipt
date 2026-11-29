@@ -1,0 +1,12 @@
+{
+  "archive_sha256": "9beae9e7852b2514b4449ecdc5d5a762445289dcfbe5ddb70a44866380b673ce",
+  "r_versions_and_shape": "4.6.1 1.7.5 33538 1222 2498225",
+  "feature_ids": 33538,
+  "observation_ids": 1222,
+  "nonzero_count": 2498225,
+  "semantic_sha256": "5e5b12dd259be499bddaaafb5ecc9afd832273f5780648169918129fa254002e",
+  "changed_count": 0,
+  "shipped_cli_sha256": "bd7ba9e94835245fffa3bb033fe371f2d7177e5f858ef2d8294f3cca16d5faf4",
+  "default_mode_exit": 2,
+  "disk_mode_exit": 0
+}
