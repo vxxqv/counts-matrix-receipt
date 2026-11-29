@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "state": "different",
+  "baseline": {
+    "orientation": "feature-by-observation",
+    "rows": 3,
+    "columns": 5,
+    "field": "integer",
+    "tripletCount": 8,
+    "duplicateTriplets": 1,
+    "explicitZeros": 1,
+    "nonzeroCount": 6,
+    "semanticSha256": "7be5832a0b984bebaa59656d59e22396a806e73d196c1e6bf8c4869cf8cc23c8",
+    "sources": {
+      "matrix": {
+        "sha256": "a487f871b36ef50d5bcc04d1fddda23d32de819d4f16ae0b6995e0a6b80f08d1"
+      },
+      "features": {
+        "sha256": "9ce4d7d89dfbd33a38d95903366f620408e4ed378cdf19fee2765371df6e677e"
+      },
+      "observations": {
+        "sha256": "e6df5ff835c61a571261b1ae9f05b2f1ae1079740b3f0d0cb086143799065993"
+      }
+    }
+  },
+  "candidate": {
+    "orientation": "observation-by-feature",
+    "rows": 5,
+    "columns": 3,
+    "field": "integer",
+    "tripletCount": 6,
+    "duplicateTriplets": 0,
+    "explicitZeros": 0,
+    "nonzeroCount": 6,
+    "semanticSha256": "aa50bdeb33d430305f17b7c35b882cbe5fa53bfd672cad850058a6ab9f1f4212",
+    "sources": {
+      "matrix": {
+        "sha256": "618d75e4d43b633831fff6663ca39d2e44006492a7f7bf091bc1d46f01174c02"
+      },
+      "features": {
+        "sha256": "b7503c41079f3ec7b57059f5bd3bb5b65fde5569be587287a8b712879be04c9b"
+      },
+      "observations": {
+        "sha256": "4eeec0f6a0beb231db759c7f88d378e5a410724b50d010e1e2a38ec656346a76"
+      }
+    }
+  },
+  "axes": {
+    "features": {
+      "addedCount": 0,
+      "removedCount": 0,
+      "addedSample": [],
+      "removedSample": [],
+      "orderChanged": true
+    },
+    "observations": {
+      "addedCount": 0,
+      "removedCount": 0,
+      "addedSample": [],
+      "removedSample": [],
+      "orderChanged": true
+    }
+  },
+  "changedCount": 4,
+  "changes": [
+    {
+      "featureId": "001",
+      "observationId": "O-B",
+      "baseline": "1",
+      "candidate": "2"
+    },
+    {
+      "featureId": "001",
+      "observationId": "O-D",
+      "baseline": "6",
+      "candidate": "5"
+    },
+    {
+      "featureId": "F-001",
+      "observationId": "O-B",
+      "baseline": "5",
+      "candidate": "4"
+    },
+    {
+      "featureId": "F-001",
+      "observationId": "O-D",
+      "baseline": "2",
+      "candidate": "3"
+    }
+  ],
+  "changesTruncated": false
+}
