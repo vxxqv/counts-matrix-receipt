@@ -56,6 +56,12 @@ button.primary { border-color: var(--accent); background: var(--accent); color: 
 button.primary:hover { background: #f4bd71; }
 .cases { display: flex; flex-wrap: wrap; gap: .43rem; padding: .58rem clamp(.9rem, 2.8vw, 1.6rem); background: #272b24; border-block: 1px solid var(--line); }
 .cases button[aria-pressed="true"] { background: var(--accent-bg); color: var(--accent); border-color: #ba935f; }
+@media (forced-colors: active) {
+  .cases button[aria-pressed="true"] {
+    text-decoration: underline 2px;
+    text-underline-offset: .18em;
+  }
+}
 .notice, .blank, .example-note { padding: .58rem clamp(.9rem, 2.8vw, 1.6rem); color: var(--muted); font-size: .84rem; }
 .notice:empty { padding: 0; }
 .notice[data-error] { background: var(--accent-bg); color: var(--accent); }
