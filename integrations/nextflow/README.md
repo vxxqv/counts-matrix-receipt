@@ -2,20 +2,20 @@
 
 Run this standalone DSL2 example after two tools export paired Matrix Market bundles. Each bundle is a local directory containing `bundle.json` and its matrix, feature IDs, and observation IDs. Use paths in the manifest relative to that directory. [Bundle contract](../../docs/receipt-format.md)
 
-On Linux or macOS, use Nextflow 26.10.7, Java 21, and Bash. The task checks for Counts Matrix Receipt `v0.2.0`, released from source commit `364e261432d8f677585624054e1778813d4a422d`. Choose the executable for the machine running the task. [Nextflow 26.10.7](https://github.com/nextflow-io/nextflow/releases/tag/v26.10.7) · [Counts Matrix Receipt v0.2.0](https://github.com/vxxqv/counts-matrix-receipt/releases/tag/v0.2.0)
+On Linux or macOS, use Nextflow 26.10.7, Java 21, and Bash. The task checks for Counts Matrix Receipt `v0.4.0`, released from source commit `09ca640d88c4c88b8b61c2d61572d60c3268ad4d`. Choose the executable for the machine running the task. [Nextflow 26.10.7](https://github.com/nextflow-io/nextflow/releases/tag/v26.10.7) · [Counts Matrix Receipt v0.4.0](https://github.com/vxxqv/counts-matrix-receipt/releases/tag/v0.4.0)
 
 ## Download the Linux x86-64 release
 
 The commands below use the GitHub CLI and a fresh directory. Use the matching asset and checksum from the same release for a different platform.
 
 ```sh
-asset=counts-matrix-receipt-v0.2.0-linux-amd64.tar.gz
+asset=counts-matrix-receipt-v0.4.0-linux-amd64.tar.gz
 mkdir -p build/counts-release
-gh release download v0.2.0 --repo vxxqv/counts-matrix-receipt \
+gh release download v0.4.0 --repo vxxqv/counts-matrix-receipt \
   --pattern "$asset" --dir build/counts-release
 (
   cd build/counts-release
-  printf '%s  %s\n' '7d40d9300eb84e3363af7551cfb8516ac2b0ae778b688ebc9d8aab685a84f817' "$asset" | sha256sum -c - &&
+  printf '%s  %s\n' 'c46aa598be215a87bd8770c8526bb3549f04ee5564fbe910ce077228137fc567' "$asset" | sha256sum -c - &&
     tar -xzf "$asset"
 )
 build/counts-release/counts-matrix-receipt --version
@@ -35,6 +35,8 @@ nextflow run integrations/nextflow/main.nf \
 
 Nextflow stages the bundle directories and executable under fixed task names. The task uses a scratch directory inside its own work directory and publishes `receipt.json` and `receipt.status`. [Nextflow path inputs](https://docs.seqera.io/nextflow/process#input-files-path) · [Workflow outputs](https://docs.seqera.io/nextflow/workflow#workflow-outputs)
 
+The default `--receipt_mode detailed` retains source hashes and exact difference witnesses for local review and `verify`. For an aggregate result, add `--receipt_mode counts-only` and choose a fresh output directory. Both modes run the same comparison and publish the same filenames. The aggregate omits literal IDs, exact changed values, filenames, and hashes. Review its dimensions and totals before sharing, and keep detailed diagnostics in the task log local. [Summary fields and verification behavior](../../docs/receipt-format.md#sharing-summary)
+
 | Comparator status | Task outcome |
 | --- | --- |
 | `0` | Publishes the equal receipt and writes `0` to `receipt.status`. |
@@ -43,7 +45,7 @@ Nextflow stages the bundle directories and executable under fixed task names. Th
 
 ## Test the example
 
-The smoke test creates three synthetic bundle pairs using the repository's checked-in fixtures. It verifies the exact JSON and status for equal and differing pairs and checks that a missing candidate matrix fails without publication.
+The smoke test runs both receipt modes on equal and changed synthetic bundles. It checks the detailed receipt bytes, the complete aggregate fields and values, and the status files. A missing candidate matrix must fail without publication in either mode.
 
 ```sh
 nextflow lint integrations/nextflow/main.nf
@@ -53,4 +55,4 @@ python3 integrations/nextflow/smoke-test.py \
 
 Pass `--task-only` to run the same comparisons through the Bash task directly. The default additionally exercises Nextflow staging, execution, and publication.
 
-The GitHub Actions job runs the full smoke test on Linux x86-64 with checksum-verified releases of Nextflow 26.10.7, Temurin 21.0.13.1+2, and Counts Matrix Receipt v0.2.0. On Windows, run the full Nextflow check in WSL. [Workflow](../../.github/workflows/nextflow.yml) · [Nextflow platform requirements](https://docs.seqera.io/nextflow/install)
+The GitHub Actions job runs the full smoke test on Linux x86-64 with checksum-verified releases of Nextflow 26.10.7, Temurin 21.0.13.1+2, and Counts Matrix Receipt v0.4.0. On Windows, run the full Nextflow check in WSL. [Workflow](../../.github/workflows/nextflow.yml) · [Nextflow platform requirements](https://docs.seqera.io/nextflow/install)

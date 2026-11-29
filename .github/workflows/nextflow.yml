@@ -54,8 +54,8 @@ jobs:
             'https://github.com/nextflow-io/nextflow/releases/download/v26.10.7/nextflow-26.10.7-dist' \
             'c54cd4b7be058e8954180b378a8efa6d61085bc433d7d9b06ec2cad2ad6580a6' "$tools/bin/nextflow"
           download_verified \
-            'https://github.com/vxxqv/counts-matrix-receipt/releases/download/v0.2.0/counts-matrix-receipt-v0.2.0-linux-amd64.tar.gz' \
-            '7d40d9300eb84e3363af7551cfb8516ac2b0ae778b688ebc9d8aab685a84f817' "$tools/counts.tar.gz"
+            'https://github.com/vxxqv/counts-matrix-receipt/releases/download/v0.4.0/counts-matrix-receipt-v0.4.0-linux-amd64.tar.gz' \
+            'c46aa598be215a87bd8770c8526bb3549f04ee5564fbe910ce077228137fc567' "$tools/counts.tar.gz"
 
           tar -xzf "$tools/java.tar.gz" --strip-components=1 -C "$tools/java"
           tar -xzf "$tools/counts.tar.gz" -C "$tools/bin" counts-matrix-receipt
@@ -69,7 +69,7 @@ jobs:
           java -version
           nextflow -version
           cli=$(command -v counts-matrix-receipt)
-          test "$("$cli" --version)" = v0.2.0
+          test "$("$cli" --version)" = v0.4.0
           nextflow lint integrations/nextflow/main.nf
           python3 integrations/nextflow/smoke-test.py --cli "$cli"
 
@@ -78,7 +78,7 @@ jobs:
         run: |
           {
             printf '## Nextflow 26.10.7 example on Linux x86-64\n\n'
-            printf -- '- Temurin 21.0.13.1+2 and Counts Matrix Receipt v0.2.0 passed SHA-256 verification.\n'
-            printf -- '- Strict lint passed. Equal and changed bundles published the expected JSON bytes with statuses 0 and 1.\n'
-            printf -- '- A missing candidate matrix failed the task with status 2 and published no receipt.\n'
+            printf -- '- Temurin 21.0.13.1+2 and Counts Matrix Receipt v0.4.0 passed SHA-256 verification.\n'
+            printf -- '- Strict lint passed. Equal and changed bundles published the expected detailed and counts-only JSON, with statuses 0 and 1.\n'
+            printf -- '- A missing candidate matrix failed the task with status 2 and published no receipt in either mode.\n'
           } >> "$GITHUB_STEP_SUMMARY"
