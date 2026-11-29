@@ -48,7 +48,9 @@ Each input manifest identifies the matrix and the two ordered, headerless sideca
 - Accept general coordinate Matrix Market with an `integer` field or an integral `real` field. Counts are nonnegative and parsed without floating-point conversion. Repeated coordinates are summed exactly. Explicit zeros are equivalent to implicit zeros, while all-zero features and observations remain part of the axes. [Matrix Market format](https://math.nist.gov/MatrixMarket/formats.html) · [10x feature-barcode MEX layout](https://www.10xgenomics.com/support/software/cell-ranger/latest/analysis/outputs/cr-outputs-mex-matrices)
 - Plain and gzip-compressed inputs are supported. The source hashes identify the original bytes, so recompressing an export may change its source hash while preserving the semantic hash.
 
-This first version keeps the sparse data for both bundles in memory. It limits each bundle to **1,000,000 triplet records** and **250,000 IDs per axis**. Large 10x exports can exceed that bound. See the [input and resource limits](docs/receipt-format.md#input-and-resource-limits) before running production gates. For established count-label errors or values rounded by an earlier exporter, keep the original source bundle for an independent comparison.
+The default in-memory mode accepts up to **1,000,000 triplet records** per bundle. Pass `--scratch-dir` with an existing local directory to compare up to **10,000,000 triplet records** per bundle using disk-backed sorting. Both modes have the same 250,000-ID limit per axis and produce the same receipt for the same inputs. [Disk-backed quick start and measured capacity](docs/disk-backed.md) · [Input limits](docs/receipt-format.md#input-and-resource-limits)
+
+For established count-label errors or values rounded by an earlier exporter, keep the original source bundle for an independent comparison.
 
 ## Project scope
 

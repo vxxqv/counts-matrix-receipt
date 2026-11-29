@@ -30,13 +30,13 @@ Source hashes digest the matrix and each sidecar exactly as read on disk, includ
 | Input | Limit |
 | --- | --- |
 | Manifest | 64 KiB UTF-8 JSON with precisely four unique properties |
-| Matrix file | 256 MiB on disk and after gzip decoding |
+| Matrix file | 256 MiB on disk and after gzip decoding. With `--scratch-dir`, 1 GiB. |
 | Each axis TSV | 64 MiB on disk and after gzip decoding |
-| Matrix coordinates | 1,000,000 declared and actual raw triplets per bundle |
+| Matrix coordinates | 1,000,000 declared and actual raw triplets per bundle. With `--scratch-dir`, 10,000,000. |
 | Each axis | 250,000 IDs, up to 256 UTF-8 bytes per ID |
 | Line scanning | 16 KiB scanner buffer, including newline/terminator handling |
 | Count tokens | 96 ASCII bytes, with real-field exponent within ±128 |
 
 The program requires full stable axis labels. A blank sidecar can describe a dimension of zero. An optional first-line UTF-8 BOM is consumed, and the line ending is removed. Additional feature columns are ignored. Label strings are compared as written without numeric conversion, case folding, or Unicode normalization. Count tokens for `integer` use optional `+` or `-` followed by digits and must have a nonnegative numerical value. A `real` field may also use decimal/exponent notation and must represent exact nonnegative integers. Dense, symmetric, complex, and pattern matrices return exit `2`.
 
-The implementation sorts stored nonzero entries, so it does not allocate a dense matrix proportional to the product of the dimensions. It still needs memory for both sets of sparse cells and labels. Large matrices need a separately validated disk-backed comparison.
+The default mode sorts nonzero cells in memory. Disk mode holds the axes in memory and writes private sorted batches to the directory you supply. Both modes compare the same exact keyed counts, preserve duplicate and explicit-zero evidence, and emit the same JSON receipt. [Disk usage, cleanup, and reproducible capacity checks](disk-backed.md)
