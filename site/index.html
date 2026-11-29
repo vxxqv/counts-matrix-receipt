@@ -41,6 +41,7 @@
       <div class="cases" role="group" aria-label="Worked examples">
         <button type="button" data-case="equivalent" aria-pressed="false">Equivalent R export</button>
         <button type="button" data-case="drift" aria-pressed="false">Changed counts, same totals</button>
+        <button type="button" data-case="sharing" aria-pressed="false">Counts-only summary</button>
       </div>
       <p id="notice" class="notice" role="status"></p>
       <noscript><p class="notice">Enable JavaScript to inspect a receipt. The CLI guide remains available below.</p></noscript>
@@ -54,7 +55,9 @@
           <div><dt>Observation IDs</dt><dd id="observations-state"></dd></div>
         </dl>
 
-        <section class="evidence" aria-labelledby="evidence-title">
+        <p id="sharing-boundary" class="example-note" hidden>Counts-only output preserves the comparison and structural totals. Keep the detailed receipt for exact replay.</p>
+
+        <section class="evidence" id="exact-evidence" aria-labelledby="evidence-title">
           <div class="section-head">
             <h3 id="evidence-title">Exact count changes</h3>
             <p id="count-note"></p>
@@ -72,7 +75,7 @@
 
         <details class="representation" id="representation" open>
           <summary>File representation</summary>
-          <p class="representation-note">Raw dimensions and triplets describe each export as written. The semantic fingerprint combines aligned counts and both ID sets.</p>
+          <p class="representation-note">Raw dimensions and triplets describe each export as written. <span id="semantic-note">The semantic fingerprint combines aligned counts and both ID sets.</span></p>
           <table class="summary-table" id="representation-table" aria-label="Baseline and candidate file representation"></table>
         </details>
         <details class="representation" id="fingerprints">
@@ -90,7 +93,7 @@
       <div class="guide-body">
         <section aria-labelledby="install-title">
           <h3 id="install-title">Install or build</h3>
-          <p>Download a <a href="https://github.com/vxxqv/counts-matrix-receipt/releases/tag/v0.3.0">v0.3.0 binary</a> for Linux, macOS, or Windows. To build from source, use Go 1.24 or newer in the <a href="https://github.com/vxxqv/counts-matrix-receipt">repository checkout</a>. <a href="https://doi.org/10.5281/zenodo.24662799">Cite the source archive</a>.</p>
+          <p>Download a <a href="https://github.com/vxxqv/counts-matrix-receipt/releases/latest">binary from the latest release</a> for Linux, macOS, or Windows. To build from source, use Go 1.24 or newer in the <a href="https://github.com/vxxqv/counts-matrix-receipt">repository checkout</a>. <a href="https://doi.org/10.5281/zenodo.24661761">Find versioned source archives</a>.</p>
           <pre><code>go build -o counts-matrix-receipt ./cmd/counts-matrix-receipt</code></pre>
         </section>
         <section aria-labelledby="bodies-title">
@@ -113,6 +116,11 @@
           <p>Use general coordinate Matrix Market with nonnegative integers. The CLI also accepts a <code>real</code> field when every stored count is exactly integral. Files may be plain or gzip-compressed.</p>
           <p>The default comparison accepts up to 1 million triplets and 256 MiB per matrix. Pass <code>--scratch-dir</code> with an existing local folder to compare up to 10 million triplets and 1 GiB per matrix. Each sidecar is limited to 250,000 IDs and 64 MiB. Byte limits apply to stored and decoded inputs. This viewer opens receipts up to 16 MiB.</p>
           <p><a href="https://github.com/vxxqv/counts-matrix-receipt/blob/v0.2.0/docs/disk-backed.md">Disk-backed quick start and measured capacity</a></p>
+        </section>
+        <section aria-labelledby="share-title">
+          <h3 id="share-title">Share aggregate findings</h3>
+          <pre><code>./counts-matrix-receipt compare --baseline examples/handoff/baseline.json --candidate examples/handoff/drift.json --counts-only &gt; handoff.summary.json</code></pre>
+          <p>The summary includes the decision, dimensions, structural counts, and the size of each difference. Use the detailed JSON receipt for <code>verify</code>. Check whether the remaining totals are appropriate to share.</p>
         </section>
         <section aria-labelledby="verify-title">
           <h3 id="verify-title">Verify a saved receipt</h3>

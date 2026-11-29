@@ -1,6 +1,8 @@
 "use strict";
 
 const MAX_BYTES = 16 * 1024 * 1024;
+const SHARING_FORMAT = "counts-matrix-receipt-summary-v1";
+const matrixCounts = ["rows", "columns", "tripletCount", "duplicateTriplets", "explicitZeros", "nonzeroCount"];
 const sources = { matrix: "Matrix file", features: "Feature file", observations: "Observation file" };
 const orientations = {
   "feature-by-observation": "Features × observations",
@@ -16,6 +18,11 @@ const examples = {
     label: "Changed counts with identical totals",
     path: "./examples/drift.json",
     description: "The synthetic candidate changes four coordinates. An independent R check found identical per-feature totals, per-observation totals, and nonzero counts after alignment.",
+  },
+  sharing: {
+    label: "Counts-only summary",
+    path: "./examples/drift-summary.json",
+    description: "The same four differences as the detailed example, with dimensions and totals for review.",
   },
 };
 const number = new Intl.NumberFormat("en");
@@ -57,24 +64,35 @@ function exactCount(value) {
   return value;
 }
 
-function readSummary(value) {
+function readSummary(value, sharing) {
   const summary = object(value);
   if (!Object.hasOwn(orientations, summary.orientation) || !["integer", "real"].includes(summary.field)) {
     throw new Error("A source has an unsupported orientation or Matrix Market field.");
   }
-  for (const key of ["rows", "columns", "tripletCount", "duplicateTriplets", "explicitZeros", "nonzeroCount"]) {
+  for (const key of matrixCounts) {
     quantity(summary[key]);
+  }
+  if (sharing) {
+    requireAllowedFields(summary, ["orientation", "field", ...matrixCounts]);
+    return summary;
   }
   fingerprint(summary.semanticSha256);
   for (const key of Object.keys(sources)) fingerprint(summary.sources?.[key]?.sha256);
   return summary;
 }
 
-function readAxis(value) {
+function readAxis(value, sharing) {
   const axis = object(value);
   quantity(axis.addedCount);
   quantity(axis.removedCount);
-  if (typeof axis.orderChanged !== "boolean" || !Array.isArray(axis.addedSample) ||
+  if (typeof axis.orderChanged !== "boolean") {
+    throw new Error("An axis is missing its shared-ID order result.");
+  }
+  if (sharing) {
+    requireAllowedFields(axis, ["addedCount", "removedCount", "orderChanged"]);
+    return { ...axis, addedSample: [], removedSample: [] };
+  }
+  if (!Array.isArray(axis.addedSample) ||
       !Array.isArray(axis.removedSample) || axis.addedSample.length > axis.addedCount ||
       axis.removedSample.length > axis.removedCount) {
     throw new Error("An axis is missing its change totals or sampled IDs.");
@@ -84,6 +102,12 @@ function readAxis(value) {
   return axis;
 }
 
+function requireAllowedFields(value, allowed) {
+  if (Object.keys(value).some((key) => !allowed.includes(key))) {
+    throw new Error("A counts-only summary contains an unexpected field.");
+  }
+}
+
 function readReport(text) {
   let value;
   try {
@@ -91,15 +115,20 @@ function readReport(text) {
   } catch {
     throw new Error("This file is not valid JSON.");
   }
-  if (value?.schemaVersion !== 1 || !["equal", "different"].includes(value.state) ||
-      !Array.isArray(value.changes) || typeof value.changesTruncated !== "boolean") {
-    throw new Error("Expected a Counts Matrix Receipt version 1 report.");
+  const sharing = value?.format === SHARING_FORMAT;
+  if (!["equal", "different"].includes(value?.state) ||
+      (!sharing && (value.schemaVersion !== 1 || !Array.isArray(value.changes) || typeof value.changesTruncated !== "boolean"))) {
+    throw new Error("Expected a Counts Matrix Receipt or counts-only summary.");
   }
-  const baseline = readSummary(value.baseline);
-  const candidate = readSummary(value.candidate);
-  const axes = { features: readAxis(value.axes?.features), observations: readAxis(value.axes?.observations) };
+  if (sharing) {
+    requireAllowedFields(value, ["format", "state", "baseline", "candidate", "axes", "changedCount"]);
+    requireAllowedFields(object(value.axes), ["features", "observations"]);
+  }
+  const baseline = readSummary(value.baseline, sharing);
+  const candidate = readSummary(value.candidate, sharing);
+  const axes = { features: readAxis(value.axes?.features, sharing), observations: readAxis(value.axes?.observations, sharing) };
   const changedCount = quantity(value.changedCount);
-  const changes = value.changes.map((entry) => ({
+  const changes = sharing ? [] : value.changes.map((entry) => ({
     featureId: id(entry?.featureId),
     observationId: id(entry?.observationId),
     baseline: exactCount(entry?.baseline),
@@ -107,10 +136,10 @@ function readReport(text) {
   }));
   const hasDrift = changedCount > 0 || Object.values(axes).some((axis) => axis.addedCount > 0 || axis.removedCount > 0);
   if ((value.state === "different") !== hasDrift || changedCount < changes.length ||
-      value.changesTruncated !== (changedCount > changes.length)) {
+      (!sharing && value.changesTruncated !== (changedCount > changes.length))) {
     throw new Error("The receipt totals do not match its reported differences.");
   }
-  return { state: value.state, baseline, candidate, axes, changedCount, changes, truncated: value.changesTruncated };
+  return { state: value.state, baseline, candidate, axes, changedCount, changes, truncated: Boolean(value.changesTruncated), sharing };
 }
 
 function tableHeader(labels) {
@@ -233,7 +262,7 @@ function showAxes(axes) {
   el("axis-details").replaceChildren(...cards);
 }
 
-function showRepresentation(baseline, candidate) {
+function showRepresentation(baseline, candidate, sharing) {
   const metrics = [
     ["Orientation", (side) => orientations[side.orientation]],
     ["Raw dimensions", (side) => `${number.format(side.rows)} × ${number.format(side.columns)}`],
@@ -242,8 +271,8 @@ function showRepresentation(baseline, candidate) {
     ["Repeated triplets", (side) => number.format(side.duplicateTriplets)],
     ["Explicit zero triplets", (side) => number.format(side.explicitZeros)],
     ["Nonzero coordinates", (side) => number.format(side.nonzeroCount)],
-    ["Semantic fingerprint", (side) => `${side.semanticSha256.slice(0, 12)}…`],
   ];
+  if (!sharing) metrics.push(["Semantic fingerprint", (side) => `${side.semanticSha256.slice(0, 12)}…`]);
   const body = make("tbody");
   for (const [label, read] of metrics) {
     const row = make("tr");
@@ -253,6 +282,7 @@ function showRepresentation(baseline, candidate) {
   el("representation-table").replaceChildren(tableHeader(["Field", "Baseline", "Candidate"]), body);
   const hashes = el("hash-list");
   hashes.replaceChildren();
+  if (sharing) return;
   for (const [label, side] of [["Baseline", baseline], ["Candidate", candidate]]) {
     hashes.append(make("dt", `${label} semantic`), make("dd", side.semanticSha256, "mono"));
     for (const [key, name] of Object.entries(sources)) {
@@ -273,10 +303,15 @@ function showReport(report, label, exampleKey) {
   el("changed-count").textContent = number.format(report.changedCount);
   el("features-state").textContent = axisLabel(report.axes.features);
   el("observations-state").textContent = axisLabel(report.axes.observations);
-  showCoordinates(report);
+  el("sharing-boundary").hidden = !report.sharing;
+  el("exact-evidence").hidden = report.sharing;
+  if (report.sharing) el("coordinates").replaceChildren();
+  else showCoordinates(report);
   showAxes(report.axes);
-  showRepresentation(report.baseline, report.candidate);
+  showRepresentation(report.baseline, report.candidate, report.sharing);
+  el("semantic-note").hidden = report.sharing;
   el("representation").open = true;
+  el("fingerprints").hidden = report.sharing;
   el("fingerprints").open = false;
   el("report").hidden = false;
   el("empty").hidden = true;
@@ -299,7 +334,7 @@ el("receipt-file").addEventListener("change", async (event) => {
   try {
     if (file.size > MAX_BYTES) throw new Error("Choose a JSON receipt up to 16 MiB.");
     const report = readReport(await file.text());
-    if (request === loadVersion) showReport(report, `Local receipt · ${file.name}`);
+    if (request === loadVersion) showReport(report, `Local ${report.sharing ? "summary" : "receipt"} · ${file.name}`);
   } catch (error) {
     if (request === loadVersion) setNotice(error.message, true);
   }

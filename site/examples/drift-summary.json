@@ -1,0 +1,37 @@
+{
+  "format": "counts-matrix-receipt-summary-v1",
+  "state": "different",
+  "baseline": {
+    "orientation": "feature-by-observation",
+    "rows": 3,
+    "columns": 5,
+    "field": "integer",
+    "tripletCount": 8,
+    "duplicateTriplets": 1,
+    "explicitZeros": 1,
+    "nonzeroCount": 6
+  },
+  "candidate": {
+    "orientation": "observation-by-feature",
+    "rows": 5,
+    "columns": 3,
+    "field": "integer",
+    "tripletCount": 6,
+    "duplicateTriplets": 0,
+    "explicitZeros": 0,
+    "nonzeroCount": 6
+  },
+  "axes": {
+    "features": {
+      "addedCount": 0,
+      "removedCount": 0,
+      "orderChanged": true
+    },
+    "observations": {
+      "addedCount": 0,
+      "removedCount": 0,
+      "orderChanged": true
+    }
+  },
+  "changedCount": 4
+}
