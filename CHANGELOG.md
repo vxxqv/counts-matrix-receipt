@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0
+
+- Add `verify` to replay a saved JSON receipt against the original bundles. A matching receipt verifies successfully even when it records count differences.
+- Document verification with both comparison engines and test edited receipts, exact counts, and source file changes.
+
 ## 0.2.0
 
 - Add `--scratch-dir` to compare up to 10 million triplets per bundle with disk-backed sorting. The default comparison and receipt schema keep their existing behavior.

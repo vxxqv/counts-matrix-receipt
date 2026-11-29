@@ -15,12 +15,16 @@ var version = "dev"
 
 const usage = `Usage:
   counts-matrix-receipt compare --baseline bundle.json --candidate bundle.json [--format text|json] [--scratch-dir DIR]
+  counts-matrix-receipt verify --report receipt.json --baseline bundle.json --candidate bundle.json [--scratch-dir DIR]
   counts-matrix-receipt --help
   counts-matrix-receipt --version
 
 Compare two local Matrix Market count bundles by their literal feature and observation IDs.
+Verify a saved JSON receipt by recomputing the comparison from the same two local bundles.
 Use --scratch-dir to compare larger inputs using temporary files in an existing local directory.
-Exit 0 means equal, 1 means differences, and 2 means invalid input or an operational error.
+For compare, exit 0 means equal and 1 means different bundles.
+For verify, exit 0 means the receipt matches and 1 means it differs.
+Either command exits 2 for invalid input or an operational error.
 `
 
 func main() { os.Exit(run(os.Args[1:], os.Stdout, os.Stderr)) }
@@ -34,20 +38,26 @@ func run(args []string, stdout, stderr io.Writer) int {
 			return writeResult(stdout, stderr, version+"\n")
 		}
 	}
-	if len(args) == 0 || args[0] != "compare" {
+	if len(args) == 0 || (args[0] != "compare" && args[0] != "verify") {
 		fmt.Fprint(stderr, usage)
 		return 2
 	}
 	if len(args) == 2 && (args[1] == "--help" || args[1] == "-h") {
 		return writeResult(stdout, stderr, usage)
 	}
-	options := flag.NewFlagSet("compare", flag.ContinueOnError)
+	command := args[0]
+	options := flag.NewFlagSet(command, flag.ContinueOnError)
 	options.SetOutput(stderr)
 	options.Usage = func() { fmt.Fprint(stderr, usage) }
 	baseline := options.String("baseline", "", "path to baseline manifest")
 	candidate := options.String("candidate", "", "path to candidate manifest")
-	format := options.String("format", "text", "report format (text or json)")
 	scratchDir := options.String("scratch-dir", "", "existing directory for temporary sorted runs")
+	var format, reportPath string
+	if command == "verify" {
+		options.StringVar(&reportPath, "report", "", "path to saved JSON receipt")
+	} else {
+		options.StringVar(&format, "format", "text", "report format (text or json)")
+	}
 	if err := options.Parse(args[1:]); err != nil {
 		if errors.Is(err, flag.ErrHelp) {
 			return 0
@@ -58,7 +68,14 @@ func run(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintln(stderr, "error: provide --baseline and --candidate with no positional arguments")
 		return 2
 	}
-	if *format != "text" && *format != "json" {
+	if command == "verify" {
+		if reportPath == "" {
+			fmt.Fprintln(stderr, "error: provide --report with the path to a saved JSON receipt")
+			return 2
+		}
+		return verify(reportPath, *baseline, *candidate, *scratchDir, stdout, stderr)
+	}
+	if format != "text" && format != "json" {
 		fmt.Fprintln(stderr, "error: --format must be text or json")
 		return 2
 	}
@@ -73,7 +90,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintln(stderr, "error:", err)
 		return 2
 	}
-	if *format == "json" {
+	if format == "json" {
 		encoder := json.NewEncoder(stdout)
 		encoder.SetIndent("", "  ")
 		err = encoder.Encode(report)
@@ -88,6 +105,21 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return 1
 	}
 	return 0
+}
+
+func verify(reportPath, baseline, candidate, scratchDir string, stdout, stderr io.Writer) int {
+	match, err := receipt.Verify(reportPath, baseline, candidate, scratchDir)
+	if err != nil {
+		fmt.Fprintln(stderr, "error:", err)
+		return 2
+	}
+	if match {
+		return writeResult(stdout, stderr, "Verified receipt.\n")
+	}
+	if code := writeResult(stdout, stderr, "Receipt differs.\n"); code != 0 {
+		return code
+	}
+	return 1
 }
 
 func writeResult(stdout, stderr io.Writer, result string) int {

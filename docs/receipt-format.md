@@ -14,6 +14,20 @@ Use `--format json` to write one UTF-8 JSON object to stdout. The receipt contai
 
 The report treats missing nonzero records as `0` for purposes of sparse cell comparison. Axis differences report whether an ID itself is missing, including when the entire axis member is zero. `duplicateTriplets` counts each occurrence after a coordinate's first appearance. `explicitZeros` counts input records whose values are exactly zero. `nonzeroCount` counts distinct nonzero coordinates after coalescing. Axis samples each contain up to 20 IDs in UTF-8 order. JSON uses strings for exact counts so readers can preserve values outside JavaScript's safe-integer range.
 
+## Verifying a saved receipt
+
+Use `verify --report PATH --baseline BUNDLE --candidate BUNDLE` to recompute the entire v1 report locally, including original source hashes and exact count strings. Declare each bundle in its original baseline or candidate role. Either comparison engine produces the same verify result when both can read the inputs.
+
+Verification ignores JSON whitespace outside strings, including changes in indentation and line endings. Keep the keys in the order emitted by `compare --format json` and preserve the text of each JSON value. Extra or duplicate properties and changed key order, number spelling, or string escapes cause a mismatch. A source byte change such as recompression also causes a mismatch even if the semantic hashes stay the same.
+
+| Exit | Meaning |
+| --- | --- |
+| `0` | All saved evidence matches, including a report with `state` set to `different`. |
+| `1` | The stored document is valid JSON and differs from the recomputed report. |
+| `2` | Invalid arguments, malformed or unreadable saved JSON, invalid bundle inputs, or an operational error. |
+
+The command accepts one regular UTF-8 JSON file up to 256 KiB, including formatting whitespace. On exit `0` or `1`, stdout contains only the verification result and omits IDs. Input and operational diagnostics go to stderr.
+
 ## Semantic SHA-256
 
 The semantic digest uses SHA-256 over the canonical sequence below. Every list cardinality and every string byte length uses an unsigned 64-bit big-endian prefix. Write each string as its byte-length prefix followed by its UTF-8 bytes.
@@ -30,6 +44,7 @@ Source hashes digest the matrix and each sidecar exactly as read on disk, includ
 | Input | Limit |
 | --- | --- |
 | Manifest | 64 KiB UTF-8 JSON with precisely four unique properties |
+| Saved receipt for `verify` | 256 KiB including formatting whitespace |
 | Matrix file | 256 MiB on disk and after gzip decoding. With `--scratch-dir`, 1 GiB. |
 | Each axis TSV | 64 MiB on disk and after gzip decoding |
 | Matrix coordinates | 1,000,000 declared and actual raw triplets per bundle. With `--scratch-dir`, 10,000,000. |
