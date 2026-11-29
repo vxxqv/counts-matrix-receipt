@@ -30,6 +30,16 @@ Replace the candidate path with `examples/handoff/drift.json` for an export with
 
 Use `--format json` to save machine-readable evidence. The command returns `0` for equal bundles, `1` for valid bundles with differences, and `2` for invalid input or I/O errors. On `2`, input diagnostics are written to stderr instead of emitting a success or difference receipt. [JSON contract](docs/receipt-format.md)
 
+### Verify a saved receipt
+
+Build from this checkout and check the saved drift receipt against its original bundles.
+
+```sh
+./counts-matrix-receipt verify --report examples/receipts/drift.json --baseline examples/handoff/baseline.json --candidate examples/handoff/drift.json
+```
+
+The command prints `Verified receipt.` and exits `0` because the saved four differences are reproduced. It exits `1` if a valid JSON file differs from the recomputed receipt, or `2` for invalid input or operational errors. Add `--scratch-dir` to verify larger bundles with the same disk-backed engine used by `compare`. [Matching rules and size limit](docs/receipt-format.md#verifying-a-saved-receipt)
+
 ## Input bundles
 
 Each input manifest identifies the matrix and the two ordered, headerless sidecars. Relative paths resolve from that manifest's directory.
