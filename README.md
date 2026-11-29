@@ -50,6 +50,8 @@ Each input manifest identifies the matrix and the two ordered, headerless sideca
 
 The default in-memory mode accepts up to **1,000,000 triplet records** per bundle. Pass `--scratch-dir` with an existing local directory to compare up to **10,000,000 triplet records** per bundle using disk-backed sorting. Both modes have the same 250,000-ID limit per axis and produce the same receipt for the same inputs. [Disk-backed quick start and measured capacity](docs/disk-backed.md) · [Input limits](docs/receipt-format.md#input-and-resource-limits)
 
+To compare bundles in a workflow and retain any valid difference receipt, run the [standalone Nextflow example](integrations/nextflow/README.md).
+
 For established count-label errors or values rounded by an earlier exporter, keep the original source bundle for an independent comparison.
 
 ## Project scope
