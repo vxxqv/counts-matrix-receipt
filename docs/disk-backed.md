@@ -30,5 +30,8 @@ These results used an AMD Ryzen 7 5800U machine with local NTFS storage. Time is
 | 0.1.0, memory | 1,000,000 | 2.86 s | 307.1 MiB |
 | 0.2.0 release candidate, disk | 1,000,000 | 2.75 s | 65.2 MiB |
 | 0.2.0 release candidate, disk | 10,000,000 | 40.22 s | 71.9 MiB |
+| Published 0.2.0 Windows binary, disk | 10,000,000 | 46.01 s | 105.5 MiB |
 
 The benchmark uses small integer counts and 100 observations per feature. Disk, memory, and runtime will vary with the storage device, machine, and input structure.
+
+The released binary also compared all 2,498,225 nonzero counts in a public 10x matrix against an R re-export. SciPy independently confirmed no changes after both axes were reordered and the matrix was transposed. [Reproduce the public re-export](../examples/public-handoff/README.md)
