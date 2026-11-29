@@ -1,0 +1,5 @@
+# These writer-produced bytes are identified by SHA-256 in example receipts.
+examples/handoff/*.mtx -text whitespace=cr-at-eol
+examples/handoff/*.tsv -text whitespace=cr-at-eol
+examples/receipts/*.json text eol=lf
+site/examples/*.json text eol=lf
