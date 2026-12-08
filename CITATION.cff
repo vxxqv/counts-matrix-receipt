@@ -2,13 +2,20 @@ cff-version: 1.2.0
 message: "If you use Counts Matrix Receipt, cite the exact release."
 title: "Counts Matrix Receipt"
 type: software
-version: "0.4.0"
+version: "0.4.1"
 license: MIT
-date-released: 2026-11-29
+date-released: 2026-12-08
 authors:
   - family-names: Patni
     given-names: Vivaan
     orcid: "https://orcid.org/0009-0005-1859-5107"
 repository-code: "https://github.com/vxxqv/counts-matrix-receipt"
 url: "https://vxxqv.github.io/counts-matrix-receipt/"
-doi: "10.5281/zenodo.24664507"
+references:
+  - type: software
+    title: "counts-matrix-receipt"
+    version: "0.4.0"
+    doi: "10.5281/zenodo.24664507"
+    authors:
+      - family-names: Patni
+        given-names: Vivaan
