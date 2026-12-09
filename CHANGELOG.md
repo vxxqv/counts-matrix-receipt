@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.1
+
+- Publish optional totals from the Nextflow example while retaining the underlying comparison receipt and exit status.
+- Make the matching native binary archive easier to choose from the project site.
+
 ## 0.4.0
 
 - Add a counts-only comparison summary for sharing decisions, structural totals, and sizes of differences.
