@@ -14,6 +14,10 @@ Use `--format json` to write one UTF-8 JSON object to stdout. The receipt contai
 
 The report treats missing nonzero records as `0` for purposes of sparse cell comparison. Axis differences report whether an ID itself is missing, including when the entire axis member is zero. `duplicateTriplets` counts each occurrence after a coordinate's first appearance. `explicitZeros` counts input records whose values are exactly zero. `nonzeroCount` counts distinct nonzero coordinates after coalescing. Axis samples each contain up to 20 IDs in UTF-8 order. JSON uses strings for exact counts so readers can preserve values outside JavaScript's safe-integer range.
 
+## CI formats
+
+Markdown and JUnit are aggregate views of the same comparison. Only detailed JSON supports replay. See [CI reports](ci-reports.md) for the assertion rules.
+
 ## Sharing summary
 
 Use `compare --counts-only` to write the aggregate JSON summary to stdout. Save it with a distinct name, such as `handoff.summary.json`. The flag selects JSON automatically and also works with explicit `--format json`. It rejects `--format text`.

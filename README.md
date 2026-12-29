@@ -50,6 +50,10 @@ The command prints `Verified receipt.` and exits `0` because the saved four diff
 
 The summary retains the comparison state, axis totals and reorder flags, matrix dimensions, sparse layout totals, and the total number of changed counts. It omits literal IDs, exact changed values, filenames, and hashes. Review the aggregate figures before sharing. Keep a separate detailed JSON receipt and the input bundles for `verify`. [Summary fields and exit behavior](docs/receipt-format.md#sharing-summary)
 
+## Review comparisons in CI
+
+Use `--format markdown` for a job summary or `--format junit` for three independent checks on feature IDs, observation IDs and counts. Both formats omit identifiers, individual values and fingerprints. [Worked example and CI setup](docs/ci-reports.md)
+
 ## Input bundles
 
 Each input manifest identifies the matrix and the two ordered, headerless sidecars. Relative paths resolve from that manifest's directory.

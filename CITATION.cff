@@ -2,9 +2,9 @@ cff-version: 1.2.0
 message: "If you use Counts Matrix Receipt, cite the exact release."
 title: "Counts Matrix Receipt"
 type: software
-version: "0.4.1"
+version: "0.5.0"
 license: MIT
-date-released: 2026-12-08
+date-released: 2026-12-30
 authors:
   - family-names: Patni
     given-names: Vivaan

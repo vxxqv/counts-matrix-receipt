@@ -67,6 +67,10 @@ def smoke(archives, version):
                 expected = ROOT / "site" / "examples" / "drift-summary.json"
                 if summary.returncode != 1 or summary.stderr or summary.stdout != expected.read_bytes():
                     raise ValueError("The staged binary did not reproduce the counts-only summary")
+                for mode, marker in (("markdown", b"coalescing**"), ("junit", b'failures="1"')):
+                    check = subprocess.run([*args[:-1], mode], capture_output=True, timeout=40)
+                    if check.returncode != 1 or check.stderr or marker not in check.stdout:
+                        raise ValueError(f"Unexpected {mode} export from staged binary")
                 summary_file = scratch / "handoff.summary.json"
                 summary_file.write_bytes(summary.stdout)
                 rejected = subprocess.run([*verify, summary_file], capture_output=True, timeout=40)
