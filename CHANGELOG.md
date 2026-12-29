@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0
+
+- Send aggregate Markdown directly to a job summary.
+- Export JUnit XML with separate assertions for features, observations and counts.
+- Keep comparison exit codes and existing JSON formats unchanged.
+
 ## 0.4.1
 
 - Publish optional totals from the Nextflow example while retaining the underlying comparison receipt and exit status.
