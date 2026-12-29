@@ -14,13 +14,13 @@ import (
 var version = "dev"
 
 const usage = `Usage:
-  counts-matrix-receipt compare --baseline bundle.json --candidate bundle.json [--format text|json] [--counts-only] [--scratch-dir DIR]
+  counts-matrix-receipt compare --baseline bundle.json --candidate bundle.json [--format text|json|markdown|junit] [--counts-only] [--scratch-dir DIR]
   counts-matrix-receipt verify --report receipt.json --baseline bundle.json --candidate bundle.json [--scratch-dir DIR]
   counts-matrix-receipt --help
   counts-matrix-receipt --version
 
 Compare two local Matrix Market count bundles by their literal feature and observation IDs.
-Use --counts-only to output an aggregate JSON summary without IDs, exact values, or hashes.
+Use --counts-only for aggregate JSON. Markdown and JUnit always omit IDs, exact values, and hashes.
 Verify a detailed JSON receipt by recomputing the comparison from the same two local bundles.
 Use --scratch-dir to compare larger inputs using temporary files in an existing local directory.
 For compare, exit 0 means equal and 1 means different bundles.
@@ -58,7 +58,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 	if command == "verify" {
 		options.StringVar(&reportPath, "report", "", "path to saved JSON receipt")
 	} else {
-		options.StringVar(&format, "format", "text", "report format (text or json)")
+		options.StringVar(&format, "format", "text", "report format (text, json, markdown or junit)")
 		options.BoolVar(&countsOnly, "counts-only", false, "write aggregate sharing summary as JSON")
 	}
 	if err := options.Parse(args[1:]); err != nil {
@@ -89,12 +89,12 @@ func run(args []string, stdout, stderr io.Writer) int {
 			format = "json"
 		}
 	}
-	if format != "text" && format != "json" {
-		fmt.Fprintln(stderr, "error: --format must be text or json")
+	if format != "text" && format != "json" && format != "markdown" && format != "junit" {
+		fmt.Fprintln(stderr, "error: --format must be text, json, markdown or junit")
 		return 2
 	}
-	if countsOnly && format != "json" {
-		fmt.Fprintln(stderr, "error: --counts-only requires JSON output")
+	if countsOnly && format == "text" {
+		fmt.Fprintln(stderr, "error: --counts-only requires JSON, Markdown or JUnit output")
 		return 2
 	}
 	var report receipt.Report
@@ -108,7 +108,11 @@ func run(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintln(stderr, "error:", err)
 		return 2
 	}
-	if format == "json" {
+	if format == "markdown" {
+		err = writeMarkdown(stdout, report.SharingSummary())
+	} else if format == "junit" {
+		err = writeJUnit(stdout, report.SharingSummary())
+	} else if format == "json" {
 		encoder := json.NewEncoder(stdout)
 		encoder.SetIndent("", "  ")
 		if countsOnly {
